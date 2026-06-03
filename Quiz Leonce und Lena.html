@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Leonce & Lena Quiz</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Inter,Segoe UI,sans-serif;
+    background:
+    linear-gradient(
+        135deg,
+        #0f172a,
+        #1e293b
+    );
+    color:white;
+    min-height:100vh;
+    padding:30px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.progress-wrapper{
+    background:#1e293b;
+    height:18px;
+    border-radius:999px;
+    overflow:hidden;
+    margin-bottom:10px;
+}
+
+#progressBar{
+    height:100%;
+    width:0%;
+    transition:.3s;
+    background:
+    linear-gradient(
+        90deg,
+        #4f46e5,
+        #7c3aed
+    );
+}
+
+#progressText{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.question{
+    background:
+    rgba(255,255,255,.08);
+
+    backdrop-filter:blur(10px);
+
+    border-radius:20px;
+
+    padding:25px;
+
+    margin-bottom:20px;
+
+    border:1px solid rgba(255,255,255,.08);
+}
+
+.question h3{
+    margin-bottom:15px;
+}
+
+.answer{
+    display:block;
+    padding:12px;
+    margin:8px 0;
+    border-radius:12px;
+    cursor:pointer;
+    transition:.2s;
+    background:
+    rgba(255,255,255,.05);
+}
+
+.answer:hover{
+    background:
+    rgba(99,102,241,.2);
+}
+
+input[type=radio]{
+    margin-right:10px;
+}
+
+button{
+    width:100%;
+    padding:18px;
+    border:none;
+    border-radius:15px;
+    font-size:18px;
+    cursor:pointer;
+    color:white;
+    background:
+    linear-gradient(
+        135deg,
+        #4f46e5,
+        #7c3aed
+    );
+}
+
+button:hover{
+    opacity:.9;
+}
+
+.explanation{
+    margin-top:15px;
+    padding:15px;
+    border-radius:12px;
+    background:
+    rgba(255,255,255,.08);
+    display:none;
+}
+
+.correct{
+    border:2px solid #22c55e;
+}
+
+.wrong{
+    border:2px solid #ef4444;
+}
+
+#result{
+    margin-top:30px;
+    text-align:center;
+    font-size:24px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📚 Leonce & Lena Quiz</h1>
+
+<div class="progress-wrapper">
+    <div id="progressBar"></div>
+</div>
+
+<div id="progressText">
+0 / 6 beantwortet
+</div>
+
+<div id="quiz"></div>
+
+<button onclick="evaluateQuiz()">
+Quiz auswerten
+</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+const questions = [
+{
+question:"Inwiefern versucht Leonce, seinem Schicksal zu entkommen, und gelingt ihm das wirklich?",
+correct:"Er flieht nach Italien, um der arrangierten Hochzeit zu entgehen. Dort trifft und verliebt er sich jedoch unwissentlich genau in Lena, die er heiraten sollte.",
+wrong:[
+"Er zettelt eine Revolution im Königreich Popo an.",
+"Er täuscht seinen eigenen Tod vor.",
+"Er heiratet eine Bürgerliche und kehrt nie zurück."
+],
+solution:"Leonce flieht vor seiner Zukunft, erfüllt sein Schicksal jedoch genau durch diese Flucht."
+},
+
+{
+question:"Warum heiraten Leonce und Lena am Ende trotzdem?",
+correct:"Sie verlieben sich auf der Flucht ineinander, ohne die wahre Identität des anderen zu kennen.",
+wrong:[
+"König Peter zwingt sie zur Hochzeit.",
+"Leonce ist zu faul um die Hochzeit weiter zu bekämpfen.",
+"Valerio erpresst Leonce."
+],
+solution:"Beide verlieben sich ineinander und erkennen ihre wahre Identität erst später."
+},
+
+{
+question:"Was sagt das Buch über Schicksal und Zufall?",
+correct:"Der scheinbare Zufall erweist sich als Werkzeug eines unabwendbaren Schicksals.",
+wrong:[
+"Freier Wille ist stärker als Schicksal.",
+"Schicksal existiert gar nicht.",
+"Durch Zufall kann das Schicksal beeinflusst werden."
+],
+solution:"Büchner zeigt eine deterministische Welt und parodiert romantische Schicksalsvorstellungen."
+},
+
+{
+question:"Können die Figuren ihr Leben selbst gestalten?",
+correct:"Nein, sie wirken wie Automaten oder Marionetten gesellschaftlicher Rollen.",
+wrong:[
+"Sie gründen eine Republik.",
+"Ja, die Flucht zeigt dass sie selbst entscheiden können was sie tun wollen.",
+"Nur die Frauen besitzen echte Autonomie."
+],
+solution:"Die Figuren folgen vorgegebenen Mustern und Rollen."
+},
+
+{
+question:"Warum entscheidet sich Leonce für die Flucht?",
+correct:"Er lehnt die arrangierte Ehe ab und möchte der Langeweile des Hoflebens entkommen.",
+wrong:[
+"Er fürchtet die Enthüllung seiner Beziehung zu Rosetta.",
+"Er möchte Handwerker werden.",
+"Er weiß bereits, dass Lena ihn hasst."
+],
+solution:"Die Flucht ist Ausdruck seines Ennui und seiner Ablehnung höfischer Zwänge."
+},
+
+{
+question:"Welche Bedeutung haben Rosetta, Valerio und Lena für Leonces Entwicklung?",
+correct:"Rosetta steht für verblasste Lust, Valerio für Müßiggang und Nihilismus, Lena für eine neue Form der Liebe.",
+wrong:[
+"Rosetta bildet ihn politisch aus.",
+"Alle drei sind Spione des Königs.",
+"Rosetta und Lena kämpfen bis zum Ende um ihn."
+],
+solution:"Die Figuren spiegeln unterschiedliche Aspekte von Leonces Entwicklung wider."
+}
+];
+
+function shuffle(array){
+for(let i=array.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[array[i],array[j]]=[array[j],array[i]];
+}
+return array;
+}
+
+shuffle(questions);
+
+const quiz=document.getElementById("quiz");
+
+questions.forEach((q,index)=>{
+
+const answers=[
+{text:q.correct,correct:true},
+...q.wrong.map(a=>({text:a,correct:false}))
+];
+
+shuffle(answers);
+
+const div=document.createElement("div");
+div.className="question";
+
+let html=`<h3>${index+1}. ${q.question}</h3>`;
+
+answers.forEach(a=>{
+html+=`
+<label class="answer">
+<input type="radio"
+name="q${index}"
+data-correct="${a.correct}"
+onchange="updateProgress()">
+${a.text}
+</label>`;
+});
+
+html+=`
+<div class="explanation">
+<b>Musterlösung:</b><br>
+${q.solution}
+</div>
+`;
+
+div.innerHTML=html;
+quiz.appendChild(div);
+
+});
+
+function updateProgress(){
+
+const answered=
+document.querySelectorAll(
+'input[type=radio]:checked'
+).length;
+
+const percent=
+(answered/questions.length)*100;
+
+document.getElementById("progressBar")
+.style.width=percent+"%";
+
+document.getElementById("progressText")
+.innerText=
+`${answered} / ${questions.length} beantwortet`;
+
+}
+
+function evaluateQuiz(){
+
+let score=0;
+
+document.querySelectorAll(".question")
+.forEach(question=>{
+
+const checked=
+question.querySelector(
+'input[type=radio]:checked'
+);
+
+const explanation=
+question.querySelector(".explanation");
+
+explanation.style.display="block";
+
+if(!checked)return;
+
+if(checked.dataset.correct==="true"){
+score++;
+question.classList.add("correct");
+}else{
+question.classList.add("wrong");
+}
+});
+
+const percent=
+Math.round(
+(score/questions.length)*100
+);
+
+let grade="";
+
+if(percent>=90) grade="🏆 Sehr gut";
+else if(percent>=75) grade="✅ Gut";
+else if(percent>=60) grade="👍 Befriedigend";
+else if(percent>=40) grade="⚠️ Ausreichend";
+else grade="❌ Wiederholen";
+
+document.getElementById("result").innerHTML=
+`
+<h2>${score} / ${questions.length} Punkte</h2>
+<p>${percent}%</p>
+<p>${grade}</p>
+`;
+}
+
+</script>
+
+</body>
+</html>
